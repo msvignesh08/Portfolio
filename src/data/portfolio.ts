@@ -34,7 +34,7 @@ export const OWNER_INFO = {
 };
 
 export const DEFAULT_PORTRAIT_SRC =
-  '/src/assets/images/user_suit_fringe_portrait_1796243325727.jpg';
+  '/src/assets/images/user_suit_specs_db36_1796291894350.jpg';
 
 export const HERO_METRICS = [
   { value: '02', label: 'Live Backend Servers on Render' },
@@ -164,10 +164,10 @@ export const PROJECTS: ProjectItem[] = [
 export const CAPABILITIES = [
   {
     number: '01.',
-    title: 'Bespoke Websites & Motion UI/UX',
+    title: 'Websites, Dashboards & Motion UI/UX',
     description:
-      'Designing web interfaces where light, spacing, and responsive micro-interactions speak before any sales pitch—engineered cleanly from scratch with Claude and bespoke motion systems.',
-    deliverables: 'Claude · TypeScript · React · Tailwind CSS',
+      'Designing high-craft websites and professional real-time dashboards where light, data hierarchy, and responsive micro-interactions speak before any sales pitch—engineered cleanly with Claude.',
+    deliverables: 'Professional Dashboards · Claude · TypeScript · React · Tailwind CSS',
   },
   {
     number: '02.',
@@ -188,7 +188,7 @@ export const CAPABILITIES = [
 export const RECOGNITIONS = [
   {
     year: 'Open',
-    honor: 'Freelancer Open to Work — Websites, UI/UX & Mobile Apps',
+    honor: 'Freelancer Open to Work — Websites, Dashboards & Apps',
     work: 'AI-Native Product Builder',
   },
   {
@@ -205,5 +205,64 @@ export const RECOGNITIONS = [
     year: '2026–2030',
     honor: 'B.E. in Mechatronics Engineering (Pursuing)',
     work: 'MITE, Moodabidri · Graduating 2030',
+  },
+];
+
+export interface OpenSourceLicenseItem {
+  name: string;
+  license: string;
+  copyright: string;
+  url: string;
+  notice: string;
+}
+
+export const OPEN_SOURCE_LICENSES: OpenSourceLicenseItem[] = [
+  {
+    name: 'React & React DOM',
+    license: 'MIT License',
+    copyright: 'Copyright (c) Meta Platforms, Inc. and affiliates.',
+    url: 'https://opensource.org/licenses/MIT',
+    notice:
+      'Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files, to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software.',
+  },
+  {
+    name: 'Motion (motion/react)',
+    license: 'MIT License',
+    copyright: 'Copyright (c) 2018 Framer B.V.',
+    url: 'https://opensource.org/licenses/MIT',
+    notice:
+      'Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files, to deal in the Software without restriction under the MIT License.',
+  },
+  {
+    name: 'Tailwind CSS',
+    license: 'MIT License',
+    copyright: 'Copyright (c) Tailwind Labs, Inc.',
+    url: 'https://opensource.org/licenses/MIT',
+    notice:
+      'Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files, to deal in the Software without restriction under the MIT License.',
+  },
+  {
+    name: 'Lucide Icons',
+    license: 'ISC License',
+    copyright: 'Copyright (c) Lucide Contributors.',
+    url: 'https://opensource.org/licenses/ISC',
+    notice:
+      'Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted, provided that the above copyright notice and this permission notice appear in all copies.',
+  },
+  {
+    name: 'Vite',
+    license: 'MIT License',
+    copyright: 'Copyright (c) 2019–present VoidZero Inc. & Evan You.',
+    url: 'https://opensource.org/licenses/MIT',
+    notice:
+      'Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files, to deal in the Software without restriction under the MIT License.',
+  },
+  {
+    name: 'Inter & JetBrains Mono',
+    license: 'SIL OFL 1.1',
+    copyright: 'Rasmus Andersson (Inter) · JetBrains s.r.o. (JetBrains Mono).',
+    url: 'https://scripts.sil.org/OFL',
+    notice:
+      'Licensed under the SIL Open Font License, Version 1.1. Free to use, study, modify, and redistribute embedded in web applications without selling the font software standalone.',
   },
 ];

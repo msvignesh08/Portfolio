@@ -43,27 +43,27 @@ export const StripeBackdrop: React.FC = () => {
     ['0deg', '-4.2deg', '4.2deg', '-2.8deg', '0deg']
   );
 
-  // Smooth fade-out envelope so stripes travel equally up/down then cleanly disappear at bottom
+  // Smooth fade-out envelope so monochrome ribbons travel equally up/down then settle into pure black
   const stripeOpacity = useTransform(
     smoothScroll,
     [0, 0.14, 0.48, 0.75, 0.94, 1],
-    [0.95, 0.9, 0.82, 0.48, 0.1, 0]
+    [0.92, 0.86, 0.78, 0.44, 0.12, 0]
   );
 
-  // Crisp stripes during opening portrait -> smoothly transitions to 30% (30px) optical blur after portrait disintegration
+  // Crisp architectural bands during opening portrait -> smoothly transitions to 30% (30px) optical blur after portrait disintegration
   const blurRadius = useTransform(smoothScroll, [0, 0.12, 0.3], [0, 0, 30]);
   const stripeFilter = useMotionTemplate`blur(${blurRadius}px)`;
 
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#050507]"
+      className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#000000]"
     >
       <motion.div
         className="absolute inset-0"
         style={
           prefersReducedMotion
-            ? { opacity: 0.78 }
+            ? { opacity: 0.75 }
             : {
                 opacity: stripeOpacity,
                 filter: stripeFilter,
@@ -71,16 +71,16 @@ export const StripeBackdrop: React.FC = () => {
               }
         }
       >
-        {/* Base multi-stop Stripe spectrum behind the literal diagonal bands */}
+        {/* Pure black obsidian depth gradient behind diagonal glass bands */}
         <div
           className="absolute -inset-[20%]"
           style={{
             background:
-              'linear-gradient(125deg, rgba(99,91,255,0.28) 0%, rgba(0,212,255,0.22) 28%, rgba(251,113,133,0.24) 58%, rgba(242,183,5,0.22) 82%, rgba(99,91,255,0.26) 100%)',
+              'linear-gradient(125deg, rgba(255,255,255,0.03) 0%, rgba(16,16,20,0.45) 35%, rgba(0,0,0,0.92) 70%, rgba(255,255,255,0.025) 100%)',
           }}
         />
 
-        {/* Layer 1: Literal diagonal wide gradient stripes (equal up/down oscillation + scroll roll wave) */}
+        {/* Layer 1: Diagonal smoked-glass & obsidian sheen bands (equal up/down oscillation + scroll roll wave) */}
         <motion.div
           style={
             prefersReducedMotion
@@ -93,50 +93,29 @@ export const StripeBackdrop: React.FC = () => {
             className="w-full h-full opacity-90"
             style={{
               backgroundImage: `
-                linear-gradient(115deg, rgba(99,91,255,0.48) 0%, rgba(56,189,248,0.44) 30%, rgba(251,113,133,0.46) 62%, rgba(242,183,5,0.44) 88%, rgba(129,140,248,0.48) 100%),
                 repeating-linear-gradient(
                   -28deg,
-                  rgba(5,5,7,0.88) 0px,
-                  rgba(5,5,7,0.88) 44px,
-                  rgba(255,255,255,0.06) 44px,
-                  rgba(255,255,255,0.14) 46px,
-                  transparent 48px,
-                  transparent 112px,
-                  rgba(255,255,255,0.1) 114px,
-                  rgba(5,5,7,0.88) 116px
+                  rgba(0,0,0,0.96) 0px,
+                  rgba(0,0,0,0.96) 48px,
+                  rgba(255,255,255,0.04) 49px,
+                  rgba(255,255,255,0.08) 51px,
+                  rgba(18,18,22,0.55) 72px,
+                  rgba(255,255,255,0.035) 112px,
+                  rgba(0,0,0,0.96) 116px
                 )
               `,
-              backgroundBlendMode: 'multiply, normal',
-            }}
-          />
-          <div
-            className="absolute inset-0"
-            style={{
-              backgroundImage: `
-                repeating-linear-gradient(
-                  -28deg,
-                  rgba(5,5,7,0.82) 0px,
-                  rgba(5,5,7,0.82) 48px,
-                  rgba(99,91,255,0.28) 50px,
-                  rgba(0,212,255,0.34) 72px,
-                  rgba(251,113,133,0.32) 94px,
-                  rgba(242,183,5,0.30) 112px,
-                  rgba(5,5,7,0.82) 116px
-                )
-              `,
-              backgroundSize: '200% 200%',
             }}
           />
         </motion.div>
 
-        {/* Layer 2: Secondary counter-oscillating fine gradient accent stripes for kinetic parallax */}
+        {/* Layer 2: Secondary counter-oscillating fine silver hairline bands for kinetic parallax */}
         <motion.div
           style={
             prefersReducedMotion
               ? undefined
               : { y: ySecondary, rotate: rollSecondary, willChange: 'transform' }
           }
-          className="absolute -inset-[28%] stripe-float-updown-reverse opacity-75"
+          className="absolute -inset-[28%] stripe-float-updown-reverse opacity-70"
         >
           <div
             className="w-full h-full"
@@ -146,10 +125,9 @@ export const StripeBackdrop: React.FC = () => {
                   -28deg,
                   transparent 0px,
                   transparent 150px,
-                  rgba(255,255,255,0.09) 151px,
-                  rgba(56,189,248,0.26) 155px,
-                  rgba(251,113,133,0.26) 168px,
-                  rgba(242,183,5,0.22) 182px,
+                  rgba(255,255,255,0.07) 151px,
+                  rgba(255,255,255,0.025) 168px,
+                  rgba(255,255,255,0.045) 182px,
                   transparent 188px,
                   transparent 240px
                 )
@@ -159,12 +137,12 @@ export const StripeBackdrop: React.FC = () => {
         </motion.div>
       </motion.div>
 
-      {/* Center hero focus halo + outer edge vignette so dotted portrait remains crisp focal highlight while literal stripes shine through glass */}
+      {/* Center pure black focus halo + outer edge vignette so dotted thinking portrait & liquid glass name pop cleanly */}
       <div
         className="absolute inset-0"
         style={{
           background:
-            'radial-gradient(ellipse 52% 46% at 50% 34%, rgba(5,5,7,0.52) 0%, rgba(5,5,7,0.18) 55%, rgba(5,5,7,0.72) 100%)',
+            'radial-gradient(ellipse 56% 50% at 50% 38%, rgba(0,0,0,0.42) 0%, rgba(0,0,0,0.65) 58%, rgba(0,0,0,0.94) 100%)',
         }}
       />
     </div>

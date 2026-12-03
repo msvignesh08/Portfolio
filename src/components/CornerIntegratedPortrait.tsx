@@ -33,7 +33,7 @@ export const CornerIntegratedPortrait: React.FC<
               opacity: photoOpacity,
               transition: 'opacity 120ms linear',
             }}
-            className="w-full h-full object-cover object-center"
+            className="w-full h-full object-cover object-center grayscale contrast-115 brightness-95"
           />
         </div>
 

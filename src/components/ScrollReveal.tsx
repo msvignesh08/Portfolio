@@ -40,16 +40,16 @@ export const ScrollReveal: React.FC<ScrollRevealProps> = ({
   });
 
   const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 110,
+    stiffness: 85,
     damping: 26,
-    mass: 0.45,
+    mass: 0.55,
   });
 
   const rawVelocity = useVelocity(scrollY);
   const smoothVelocity = useSpring(rawVelocity, {
-    stiffness: 140,
+    stiffness: 82,
     damping: 28,
-    mass: 0.4,
+    mass: 0.65,
   });
 
   // Hero stays visible longer so bilateral left/right dot disintegration is clearly visible on scroll before gently fading out

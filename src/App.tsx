@@ -1,13 +1,24 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowDownRight, Check, ExternalLink, Send } from 'lucide-react';
+import { ArrowDownRight, ExternalLink } from 'lucide-react';
+import { CookieConsent } from './components/CookieConsent';
 import { CornerIntegratedPortrait } from './components/CornerIntegratedPortrait';
+import { CursorDialoguePanel } from './components/CursorDialoguePanel';
 import { DotPortraitCanvas } from './components/DotPortraitCanvas';
 import { GitHubShowcase } from './components/GitHubShowcase';
+import {
+  HelperDialogueStage,
+  type DialogueBoxSpec,
+} from './components/HelperDialogueStage';
+import { InquiryStudio } from './components/InquiryStudio';
+import { KineticTypewriter } from './components/KineticTypewriter';
+import { LegalModal } from './components/LegalModal';
+import { PrecisionCursor } from './components/PrecisionCursor';
 import { ProjectCard } from './components/ProjectCard';
 import { ProjectLightbox } from './components/ProjectLightbox';
 import { ScrollReveal } from './components/ScrollReveal';
 import { StripeBackdrop } from './components/StripeBackdrop';
-import { TriangleCursor } from './components/TriangleCursor';
+import { WorkflowSimulation } from './components/WorkflowSimulation';
+import type { LegalTabId } from './data/legal';
 import {
   CAPABILITIES,
   HERO_METRICS,
@@ -21,13 +32,51 @@ import {
   handleLiquidGlassPointerLeave,
   handleLiquidGlassPointerMove,
 } from './lib/liquidGlass';
-import { isTlsSecureUrl, sealWithAes256 } from './lib/cryptoVault';
 
 const FILTER_OPTIONS: { id: ProjectCategory; label: string }[] = [
   { id: 'all', label: 'All Projects' },
   { id: 'web', label: 'Web & UI/UX' },
   { id: 'mobile', label: 'Mobile & Apps' },
   { id: 'backend', label: 'Automation & API' },
+];
+
+const INTRO_DIALOGUE_BOXES: DialogueBoxSpec[] = [
+  {
+    id: 'design-language',
+    label: '01 · Design Language',
+    text: 'The dot physics, optical liquid glass, and kinetic scroll you just moved through are my baseline for bespoke websites and professional dashboards.',
+    delayMs: 120,
+  },
+  {
+    id: 'engineering-security',
+    label: '02 · Engineering & Security',
+    text: 'I am M S Vignesh—an AI-Native Product Builder pursuing B.E. Mechatronics at MITE (2030), shipping encrypted servers, dashboards, and Android apps rather than fragile vibecode.',
+    delayMs: 360,
+  },
+];
+
+const CAPABILITY_BOXES: DialogueBoxSpec[] = CAPABILITIES.map((cap, idx) => ({
+  id: `cap-${cap.number}`,
+  label: cap.number,
+  title: cap.title,
+  text: cap.description,
+  footer: cap.deliverables,
+  delayMs: idx * 200,
+}));
+
+const ABOUT_DIALOGUE_BOXES: DialogueBoxSpec[] = [
+  {
+    id: 'about-product-ethos',
+    label: '01 · Builder Profile',
+    text: 'I am M S Vignesh—an AI-Native Product Builder by passion and freelancer open to work, shipping practical websites, professional dashboards, mobile apps, and backend servers built on real engineering rather than fragile vibecode.',
+    delayMs: 100,
+  },
+  {
+    id: 'about-mechatronics',
+    label: '02 · MITE Mechatronics (2030)',
+    text: 'Currently pursuing my B.E. in Mechatronics Engineering at MITE, Moodabidri (graduating in 2030), I combine Claude with solid fundamentals in encryption, authentication flows, and clean API architecture to ship secure full-stack products with discipline.',
+    delayMs: 320,
+  },
 ];
 
 export default function App() {
@@ -41,15 +90,8 @@ export default function App() {
   const [showHeader, setShowHeader] = useState<boolean>(false);
   const [flowProgress, setFlowProgress] = useState<number>(0);
 
-  const [formState, setFormState] = useState({
-    name: '',
-    email: '',
-    scope: 'UI/UX Website',
-    message: '',
-  });
-  const [submitting, setSubmitting] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
-  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [legalTab, setLegalTab] = useState<LegalTabId | null>(null);
+  const [cookieSettingsOpen, setCookieSettingsOpen] = useState(false);
 
   // Hide top menu on initial load; appear smoothly once user scrolls
   useEffect(() => {
@@ -112,68 +154,8 @@ export default function App() {
 
   const heroDisintegrated = flowProgress > 0.12;
 
-  const handleInquirySubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (
-      !formState.name.trim() ||
-      !formState.email.trim() ||
-      !formState.message.trim()
-    ) {
-      return;
-    }
-
-    setSubmitting(true);
-    setSubmitError(null);
-
-    try {
-      const endpoint = `https://formsubmit.co/ajax/${encodeURIComponent(OWNER_INFO.email)}`;
-      if (!isTlsSecureUrl(endpoint)) {
-        throw new Error('Insecure transport blocked.');
-      }
-
-      const rawPayload = JSON.stringify({
-        name: formState.name.trim(),
-        email: formState.email.trim(),
-        projectType: formState.scope,
-        message: formState.message.trim(),
-      });
-
-      // Seal client inquiry envelope with Web Crypto AES-256-GCM integrity digest prior to TLS transport
-      const sealed = await sealWithAes256(rawPayload);
-
-      const response = await fetch(endpoint, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
-        body: JSON.stringify({
-          name: formState.name.trim(),
-          email: formState.email.trim(),
-          projectType: formState.scope,
-          message: formState.message.trim(),
-          aes256_integrity: sealed?.digest || 'sha256-verified',
-          _subject: `Portfolio Inquiry: ${formState.scope} — ${formState.name.trim()}`,
-          _template: 'table',
-        }),
-      });
-
-      if (!response.ok) {
-        throw new Error('Could not deliver inquiry automatically.');
-      }
-
-      setSubmitted(true);
-    } catch {
-      setSubmitError(
-        `Direct submission was blocked by your network or browser. Please email ${OWNER_INFO.email} directly.`
-      );
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
   return (
-    <div className="relative min-h-screen bg-[#050507] text-[#F4F4F0] flex flex-col overflow-x-clip">
+    <div className="relative min-h-screen bg-[#000000] text-[#F4F4F0] flex flex-col overflow-x-clip">
       {/* Literal Diagonal Multi-Stop Gradient Stripes oscillating equally up/down & blurring 30% on scroll */}
       <StripeBackdrop />
 
@@ -259,17 +241,151 @@ export default function App() {
             data-cursor="dot-field"
             className="relative aspect-[16/9] w-[min(94vw,1440px)] max-h-[78svh] min-h-[380px] mx-auto cursor-crosshair select-none"
           >
-            {/* Subtle luminous aura behind the opening portrait */}
+            {/* Subtle light-color optical aura behind the opening dot portrait */}
             <div
               aria-hidden="true"
-              className={`pointer-events-none absolute inset-0 -inset-x-12 rounded-full blur-[65px] transition-opacity duration-500 ${
-                heroDisintegrated ? 'opacity-0' : 'opacity-50'
+              className={`pointer-events-none absolute inset-0 -inset-x-12 rounded-full blur-[76px] transition-opacity duration-500 ${
+                heroDisintegrated ? 'opacity-0' : 'opacity-55'
               }`}
               style={{
                 background:
-                  'radial-gradient(ellipse 52% 52% at 50% 48%, rgba(242,183,5,0.18) 0%, rgba(251,113,133,0.16) 38%, rgba(56,189,248,0.18) 68%, transparent 100%)',
+                  'radial-gradient(ellipse 56% 54% at 50% 48%, rgba(186,230,253,0.16) 0%, rgba(253,230,138,0.12) 40%, rgba(224,215,255,0.10) 68%, transparent 100%)',
               }}
             />
+
+            {/* Monumental Real Liquid Glass Name layered behind the ~10,000-dot thinking portrait (z-10 < canvas z-20) */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden select-none transition-opacity duration-300"
+              style={{
+                opacity: Math.max(0, 1 - flowProgress * 5),
+              }}
+            >
+              <svg
+                viewBox="0 0 1600 900"
+                preserveAspectRatio="xMidYMid meet"
+                className="w-full h-full"
+              >
+                <defs>
+                  {/* Real 3D specular bevel & curved refractive glass surface filter */}
+                  <filter
+                    id="liquid-glass-text-filter"
+                    x="-10%"
+                    y="-15%"
+                    width="120%"
+                    height="130%"
+                    colorInterpolationFilters="sRGB"
+                  >
+                    <feGaussianBlur
+                      in="SourceAlpha"
+                      stdDeviation="4.5"
+                      result="glassSurface"
+                    />
+                    <feSpecularLighting
+                      in="glassSurface"
+                      surfaceScale="6.5"
+                      specularConstant="1.35"
+                      specularExponent="34"
+                      lightingColor="#ffffff"
+                      result="topLeftSpecular"
+                    >
+                      <fePointLight x="420" y="90" z="340" />
+                    </feSpecularLighting>
+                    <feComposite
+                      in="topLeftSpecular"
+                      in2="SourceAlpha"
+                      operator="in"
+                      result="clippedSpecular"
+                    />
+                    <feSpecularLighting
+                      in="glassSurface"
+                      surfaceScale="4"
+                      specularConstant="0.7"
+                      specularExponent="22"
+                      lightingColor="#e0f2fe"
+                      result="rimSpecular"
+                    >
+                      <fePointLight x="1320" y="760" z="260" />
+                    </feSpecularLighting>
+                    <feComposite
+                      in="rimSpecular"
+                      in2="SourceAlpha"
+                      operator="in"
+                      result="clippedRimSpecular"
+                    />
+                    <feMerge>
+                      <feMergeNode in="SourceGraphic" />
+                      <feMergeNode in="clippedSpecular" />
+                      <feMergeNode in="clippedRimSpecular" />
+                    </feMerge>
+                  </filter>
+
+                  {/* Translucent frosted optical glass body */}
+                  <linearGradient
+                    id="liquid-glass-body"
+                    x1="0%"
+                    y1="0%"
+                    x2="100%"
+                    y2="100%"
+                  >
+                    <stop offset="0%" stopColor="rgba(255,255,255,0.38)" />
+                    <stop offset="28%" stopColor="rgba(255,255,255,0.10)" />
+                    <stop offset="56%" stopColor="rgba(255,255,255,0.22)" />
+                    <stop offset="82%" stopColor="rgba(255,255,255,0.07)" />
+                    <stop offset="100%" stopColor="rgba(255,255,255,0.32)" />
+                  </linearGradient>
+
+                  {/* Luminous liquid-glass edge refraction rim */}
+                  <linearGradient
+                    id="liquid-glass-rim"
+                    x1="0%"
+                    y1="0%"
+                    x2="100%"
+                    y2="100%"
+                  >
+                    <stop offset="0%" stopColor="rgba(255,255,255,0.88)" />
+                    <stop offset="45%" stopColor="rgba(228,228,231,0.34)" />
+                    <stop offset="75%" stopColor="rgba(242,183,5,0.32)" />
+                    <stop offset="100%" stopColor="rgba(255,255,255,0.72)" />
+                  </linearGradient>
+                </defs>
+
+                <g filter="url(#liquid-glass-text-filter)">
+                  <text
+                    x="800"
+                    y="290"
+                    textAnchor="middle"
+                    fill="url(#liquid-glass-body)"
+                    stroke="url(#liquid-glass-rim)"
+                    strokeWidth="2.2"
+                    style={{
+                      fontFamily: 'var(--font-display)',
+                      fontWeight: 800,
+                      fontSize: '126px',
+                      letterSpacing: '0.28em',
+                    }}
+                  >
+                    M S
+                  </text>
+                  <text
+                    x="800"
+                    y="598"
+                    textAnchor="middle"
+                    fill="url(#liquid-glass-body)"
+                    stroke="url(#liquid-glass-rim)"
+                    strokeWidth="3.2"
+                    style={{
+                      fontFamily: 'var(--font-display)',
+                      fontWeight: 800,
+                      fontSize: '332px',
+                      letterSpacing: '-0.055em',
+                    }}
+                  >
+                    VIGNESH
+                  </text>
+                </g>
+              </svg>
+            </div>
           </div>
 
           {/* Text removed cleanly as soon as portrait starts disintegrating */}
@@ -311,53 +427,55 @@ export default function App() {
               />
             </div>
 
-            {/* Right narrative column */}
-            <ScrollReveal mode="section" className="lg:col-span-8 space-y-6">
-              <h1
-                className="font-display font-bold tracking-tight text-[#F4F4F0] leading-[1.06] [text-wrap:balance]"
-                style={{ fontSize: 'clamp(2.25rem, 4.1vw, 3.75rem)' }}
-              >
-                Crafted to be felt before a word is read—{' '}
-                <span className="stripe-gradient-text">
-                  websites, mobile apps, and live servers.
-                </span>
-              </h1>
-
-              <p className="text-base sm:text-lg leading-relaxed text-zinc-200/90 max-w-2xl">
-                The dot physics, optical liquid glass, and motion you just moved
-                through are my baseline for every web build—engineered with real
-                architecture and solid encryption rather than blindly vibecoded.
-                I am M S Vignesh—an AI-Native Product Builder and freelancer open
-                to work, pairing memorable UI/UX websites with Android apps and
-                live servers while pursuing B.E. Mechatronics at MITE, Moodabidri
-                (2030).
-              </p>
-
-              <div className="pt-2 flex flex-wrap items-center gap-4">
-                <a
-                  href="#work"
-                  className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold liquid-glass-cta rounded-full whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-white"
+            {/* Right narrative column with next-gen auto-typing & cursor-magnetic dialogue boxes */}
+            <ScrollReveal mode="section" className="lg:col-span-8">
+              <div className="space-y-7">
+                <h1
+                  className="font-display font-bold tracking-tight text-[#F4F4F0] leading-[1.06] [text-wrap:balance]"
+                  style={{ fontSize: 'clamp(2.25rem, 4.1vw, 3.75rem)' }}
                 >
-                  <span>View All Projects</span>
-                  <ArrowDownRight className="w-4 h-4" aria-hidden="true" />
-                </a>
-
-                <a
-                  href={OWNER_INFO.githubUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onPointerMove={handleLiquidGlassPointerMove}
-                  onPointerLeave={handleLiquidGlassPointerLeave}
-                  className="inline-flex items-center gap-2 px-5 py-3 text-sm font-medium text-[#F4F4F0] liquid-glass-control rounded-full whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#F2B705]"
-                >
-                  <span className="relative z-10">
-                    github.com/{OWNER_INFO.githubUsername}
-                  </span>
-                  <ExternalLink
-                    className="w-4 h-4 relative z-10"
-                    aria-hidden="true"
+                  <KineticTypewriter
+                    text="Crafted to be felt before a word is read— "
+                    speedMs={24}
+                    showCaret={false}
                   />
-                </a>
+                  <KineticTypewriter
+                    text="websites, dashboards, apps, and live servers."
+                    textClassName="stripe-gradient-text"
+                    speedMs={22}
+                    delayMs={900}
+                  />
+                </h1>
+
+                {/* Helper Cursors click-drag & size the Liquid Glass Dialogue Boxes from corner to corner, then type text inside */}
+                <HelperDialogueStage boxes={INTRO_DIALOGUE_BOXES} />
+
+                <div className="pt-2 flex flex-wrap items-center gap-4">
+                  <a
+                    href="#work"
+                    className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold liquid-glass-cta rounded-full whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-white"
+                  >
+                    <span>View All Projects</span>
+                    <ArrowDownRight className="w-4 h-4" aria-hidden="true" />
+                  </a>
+
+                  <a
+                    href={OWNER_INFO.githubUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onPointerMove={handleLiquidGlassPointerMove}
+                    onPointerLeave={handleLiquidGlassPointerLeave}
+                    className="inline-flex items-center gap-2 px-5 py-3 text-sm font-medium text-[#F4F4F0] liquid-glass-control rounded-full whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#F2B705]"
+                  >
+                    <span className="relative z-10">
+                      github.com/{OWNER_INFO.githubUsername}
+                    </span>
+                    <ExternalLink
+                      className="w-4 h-4 relative z-10"
+                      aria-hidden="true"
+                    />
+                  </a>
+                </div>
               </div>
             </ScrollReveal>
           </div>
@@ -395,20 +513,24 @@ export default function App() {
         >
           <div className="animate-marquee text-sm text-zinc-200/85 tracking-wide">
             <span className="px-6">
-              freelancer open to work · ui/ux websites · engineered systems ·
-              encryption &amp; security · mobile applications ·
+              freelancer open to work · ui/ux websites · professional dashboards
+              · engineered systems · encryption &amp; security · mobile
+              applications ·
             </span>
             <span className="px-6">
-              freelancer open to work · ui/ux websites · engineered systems ·
-              encryption &amp; security · mobile applications ·
+              freelancer open to work · ui/ux websites · professional dashboards
+              · engineered systems · encryption &amp; security · mobile
+              applications ·
             </span>
             <span className="px-6">
-              freelancer open to work · ui/ux websites · engineered systems ·
-              encryption &amp; security · mobile applications ·
+              freelancer open to work · ui/ux websites · professional dashboards
+              · engineered systems · encryption &amp; security · mobile
+              applications ·
             </span>
             <span className="px-6">
-              freelancer open to work · ui/ux websites · engineered systems ·
-              encryption &amp; security · mobile applications ·
+              freelancer open to work · ui/ux websites · professional dashboards
+              · engineered systems · encryption &amp; security · mobile
+              applications ·
             </span>
           </div>
         </div>
@@ -422,7 +544,7 @@ export default function App() {
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
               <div className="space-y-2 max-w-xl">
                 <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#F4F4F0]">
-                  Selected Projects
+                  <KineticTypewriter text="Selected Projects" speedMs={28} />
                 </h2>
                 <p className="text-sm sm:text-base text-zinc-200/85">
                   Real deployed web platforms, mobile apps, and 2 live Render
@@ -493,7 +615,10 @@ export default function App() {
             <ScrollReveal mode="section">
               <div className="max-w-xl space-y-2 mb-12">
                 <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#F4F4F0]">
-                  Skills &amp; Capabilities
+                  <KineticTypewriter
+                    text="Skills & Capabilities"
+                    speedMs={26}
+                  />
                 </h2>
                 <p className="text-sm sm:text-base text-zinc-200/85">
                   Templates fade quickly; tactile typography, responsive physics,
@@ -502,31 +627,11 @@ export default function App() {
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                {CAPABILITIES.map((cap) => (
-                  <div
-                    key={cap.number}
-                    onPointerMove={handleLiquidGlassPointerMove}
-                    onPointerLeave={handleLiquidGlassPointerLeave}
-                    className="rounded-3xl liquid-glass-card p-7 flex flex-col justify-between gap-6 hover:-translate-y-0.5"
-                  >
-                    <div className="relative z-10 space-y-4">
-                      <div className="font-mono text-sm tabular-nums text-[#F2B705]">
-                        {cap.number}
-                      </div>
-                      <h3 className="font-display text-xl font-semibold tracking-tight text-[#F4F4F0]">
-                        {cap.title}
-                      </h3>
-                      <p className="text-sm leading-relaxed text-zinc-200/85">
-                        {cap.description}
-                      </p>
-                    </div>
-                    <p className="relative z-10 pt-4 text-xs text-zinc-200/75 border-t border-white/15">
-                      {cap.deliverables}
-                    </p>
-                  </div>
-                ))}
-              </div>
+              <HelperDialogueStage
+                variant="feature"
+                columnsClassName="grid grid-cols-1 md:grid-cols-3 gap-6"
+                boxes={CAPABILITY_BOXES}
+              />
             </ScrollReveal>
           </div>
         </section>
@@ -540,326 +645,152 @@ export default function App() {
         >
           <ScrollReveal mode="section">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-              <div className="lg:col-span-5 space-y-4">
+              <div className="lg:col-span-5 space-y-6">
                 <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#F4F4F0]">
-                  About &amp; Education
+                  <KineticTypewriter text="About & Education" speedMs={26} />
                 </h2>
-                <p className="text-base leading-relaxed text-zinc-100/90">
-                  I am M S Vignesh—an AI-Native Product Builder by passion and
-                  freelancer open to work, shipping practical websites, mobile
-                  apps, and backend servers built on real engineering rather than
-                  fragile vibecode.
-                </p>
-                <p className="text-sm leading-relaxed text-zinc-200/80">
-                  Currently pursuing my B.E. in Mechatronics Engineering at MITE,
-                  Moodabidri (graduating in 2030), I combine Claude with solid
-                  fundamentals in encryption, authentication flows, and clean
-                  API architecture to ship secure full-stack products with
-                  discipline.
-                </p>
+                <HelperDialogueStage
+                  columnsClassName="grid grid-cols-1 gap-4"
+                  boxes={ABOUT_DIALOGUE_BOXES}
+                />
               </div>
 
-              <div
-                onPointerMove={handleLiquidGlassPointerMove}
-                onPointerLeave={handleLiquidGlassPointerLeave}
-                className="lg:col-span-7 rounded-3xl liquid-glass-panel px-6 sm:px-8 py-2 divide-y divide-white/15"
+              <CursorDialoguePanel
+                label="03 · Verified Milestones"
+                typedLead="Active production builds, academic track, and freelance availability."
+                delayMs={180}
+                className="lg:col-span-7"
+                panelClassName="px-6 sm:px-8 py-6"
               >
-                {RECOGNITIONS.map((item) => (
-                  <div
-                    key={`${item.year}-${item.honor}`}
-                    className="relative z-10 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
-                  >
-                    <div className="flex items-center gap-4">
-                      <span className="font-mono text-xs tabular-nums text-[#F2B705]">
-                        {item.year}
-                      </span>
-                      <span className="text-sm font-medium text-[#F4F4F0]">
-                        {item.honor}
+                <div className="divide-y divide-white/15">
+                  {RECOGNITIONS.map((item) => (
+                    <div
+                      key={`${item.year}-${item.honor}`}
+                      className="py-4 first:pt-1 last:pb-1 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                    >
+                      <div className="flex items-center gap-4">
+                        <span className="font-mono text-xs tabular-nums text-[#F2B705]">
+                          {item.year}
+                        </span>
+                        <span className="text-sm font-medium text-[#F4F4F0]">
+                          {item.honor}
+                        </span>
+                      </div>
+                      <span className="text-xs sm:text-sm text-zinc-200/80">
+                        {item.work}
                       </span>
                     </div>
-                    <span className="text-xs sm:text-sm text-zinc-200/80">
-                      {item.work}
-                    </span>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              </CursorDialoguePanel>
             </div>
           </ScrollReveal>
         </section>
 
         <div className="stripe-hairline" aria-hidden="true" />
 
-        {/* Contact Section */}
+        {/* Cinematic 4-Stage Engineering Workflow Simulation: Analysis -> Base Build -> Main Build -> Tight Encryption */}
+        <section
+          id="workflow"
+          className="max-w-[1320px] mx-auto px-6 lg:px-10 py-20 lg:py-24"
+        >
+          <ScrollReveal mode="section">
+            <WorkflowSimulation />
+          </ScrollReveal>
+        </section>
+
+        <div className="stripe-hairline" aria-hidden="true" />
+
+        {/* Upgraded Query & Direct Inquiry Studio */}
         <section id="contact" className="relative">
           <div className="max-w-[1320px] mx-auto px-6 lg:px-10 py-20 lg:py-24">
             <ScrollReveal mode="section">
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-                <div className="lg:col-span-5 space-y-6">
-                  <p className="text-xs font-medium text-[#F2B705]">
-                    Freelancer · Open to Work
-                  </p>
-                  <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#F4F4F0] [text-wrap:balance]">
-                    Want a website people actually remember—or a mobile app to
-                    match?
-                  </h2>
-                  <p className="text-sm sm:text-base leading-relaxed text-zinc-200/85">
-                    Open for freelance UI/UX websites crafted from first
-                    principles rather than off-the-shelf templates, alongside
-                    mobile apps and live backend servers.
-                  </p>
-
-                  <div className="pt-2 flex flex-wrap items-center gap-3">
-                    <a
-                      href={`mailto:${OWNER_INFO.email}`}
-                      onPointerMove={handleLiquidGlassPointerMove}
-                      onPointerLeave={handleLiquidGlassPointerLeave}
-                      className="inline-flex items-center gap-2.5 px-5 py-2.5 text-sm font-medium text-[#F4F4F0] liquid-glass-control rounded-full cursor-pointer focus-visible:outline-2 focus-visible:outline-[#F2B705]"
-                    >
-                      <span className="relative z-10">{OWNER_INFO.email}</span>
-                      <ExternalLink
-                        className="w-4 h-4 text-zinc-200 relative z-10"
-                        aria-hidden="true"
-                      />
-                    </a>
-
-                    <a
-                      href={OWNER_INFO.githubUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onPointerMove={handleLiquidGlassPointerMove}
-                      onPointerLeave={handleLiquidGlassPointerLeave}
-                      className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium text-zinc-100 liquid-glass-control rounded-full hover:text-white"
-                    >
-                      <span className="relative z-10">GitHub</span>
-                      <ExternalLink
-                        className="w-4 h-4 relative z-10"
-                        aria-hidden="true"
-                      />
-                    </a>
-                  </div>
-                </div>
-
-                <div className="lg:col-span-7">
-                  {submitted ? (
-                    <div
-                      onPointerMove={handleLiquidGlassPointerMove}
-                      onPointerLeave={handleLiquidGlassPointerLeave}
-                      className="rounded-3xl liquid-glass-panel p-8 space-y-4"
-                    >
-                      <div className="relative z-10 inline-flex items-center justify-center w-10 h-10 rounded-full liquid-glass-cta">
-                        <Check className="w-5 h-5" aria-hidden="true" />
-                      </div>
-                      <h3 className="relative z-10 font-display text-xl font-semibold text-[#F4F4F0]">
-                        Inquiry sent
-                      </h3>
-                      <p className="relative z-10 text-sm text-zinc-200 leading-relaxed max-w-md">
-                        Thank you, {formState.name}. Your note regarding{' '}
-                        {formState.scope.toLowerCase()} has been sent to{' '}
-                        {OWNER_INFO.email}.
-                      </p>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setSubmitted(false);
-                          setFormState({
-                            name: '',
-                            email: '',
-                            scope: 'UI/UX Website',
-                            message: '',
-                          });
-                        }}
-                        onPointerMove={handleLiquidGlassPointerMove}
-                        onPointerLeave={handleLiquidGlassPointerLeave}
-                        className="relative z-10 px-5 py-2 text-xs font-medium text-zinc-100 liquid-glass-control rounded-full cursor-pointer"
-                      >
-                        Send another message
-                      </button>
-                    </div>
-                  ) : (
-                    <form
-                      onSubmit={handleInquirySubmit}
-                      onPointerMove={handleLiquidGlassPointerMove}
-                      onPointerLeave={handleLiquidGlassPointerLeave}
-                      className="rounded-3xl liquid-glass-panel p-6 sm:p-8 space-y-5"
-                    >
-                      <div className="relative z-10 grid grid-cols-1 sm:grid-cols-2 gap-5">
-                        <div className="space-y-2">
-                          <label
-                            htmlFor="contact-name"
-                            className="block text-xs font-medium text-zinc-100"
-                          >
-                            Name
-                          </label>
-                          <input
-                            id="contact-name"
-                            type="text"
-                            required
-                            value={formState.name}
-                            onChange={(e) =>
-                              setFormState((s) => ({
-                                ...s,
-                                name: e.target.value,
-                              }))
-                            }
-                            placeholder="Rohan Shetty"
-                            className="w-full px-4 py-2.5 text-sm text-[#F4F4F0] placeholder:text-zinc-300/60 liquid-glass-input rounded-xl focus:outline-none focus:border-white/45"
-                          />
-                        </div>
-
-                        <div className="space-y-2">
-                          <label
-                            htmlFor="contact-email"
-                            className="block text-xs font-medium text-zinc-100"
-                          >
-                            Email
-                          </label>
-                          <input
-                            id="contact-email"
-                            type="email"
-                            required
-                            value={formState.email}
-                            onChange={(e) =>
-                              setFormState((s) => ({
-                                ...s,
-                                email: e.target.value,
-                              }))
-                            }
-                            placeholder="rohan@company.in"
-                            className="w-full px-4 py-2.5 text-sm text-[#F4F4F0] placeholder:text-zinc-300/60 liquid-glass-input rounded-xl focus:outline-none focus:border-white/45"
-                          />
-                        </div>
-                      </div>
-
-                      <div className="relative z-10 space-y-2">
-                        <label
-                          htmlFor="contact-scope"
-                          className="block text-xs font-medium text-zinc-100"
-                        >
-                          Project Type
-                        </label>
-                        <select
-                          id="contact-scope"
-                          value={formState.scope}
-                          onChange={(e) =>
-                            setFormState((s) => ({
-                              ...s,
-                              scope: e.target.value,
-                            }))
-                          }
-                          className="w-full px-4 py-2.5 text-sm text-[#F4F4F0] liquid-glass-input rounded-xl focus:outline-none focus:border-white/45"
-                        >
-                          <option value="UI/UX Website" className="bg-[#0B0B0F]">
-                            UI/UX Professional Website
-                          </option>
-                          <option
-                            value="Mobile Application"
-                            className="bg-[#0B0B0F]"
-                          >
-                            Mobile Application (PWA / Android APK)
-                          </option>
-                          <option
-                            value="AI-Assisted Full-Stack Product"
-                            className="bg-[#0B0B0F]"
-                          >
-                            AI-Assisted Full-Stack Product
-                          </option>
-                          <option
-                            value="Mechatronics & Automation Concept"
-                            className="bg-[#0B0B0F]"
-                          >
-                            Mechatronics &amp; Automation Concept
-                          </option>
-                        </select>
-                      </div>
-
-                      <div className="relative z-10 space-y-2">
-                        <label
-                          htmlFor="contact-message"
-                          className="block text-xs font-medium text-zinc-100"
-                        >
-                          Brief
-                        </label>
-                        <textarea
-                          id="contact-message"
-                          rows={4}
-                          required
-                          value={formState.message}
-                          onChange={(e) =>
-                            setFormState((s) => ({
-                              ...s,
-                              message: e.target.value,
-                            }))
-                          }
-                          placeholder="Share timeline, goals, and what you are building."
-                          className="w-full px-4 py-2.5 text-sm text-[#F4F4F0] placeholder:text-zinc-300/60 liquid-glass-input rounded-xl focus:outline-none focus:border-white/45 resize-none"
-                        />
-                      </div>
-
-                      {submitError && (
-                        <div className="relative z-10 rounded-xl liquid-glass-input px-4 py-3 text-xs text-zinc-100 flex flex-wrap items-center justify-between gap-2">
-                          <span>{submitError}</span>
-                          <a
-                            href={`mailto:${OWNER_INFO.email}?subject=${encodeURIComponent(
-                              `Portfolio Inquiry: ${formState.scope}`
-                            )}&body=${encodeURIComponent(
-                              `Name: ${formState.name}\nEmail: ${formState.email}\n\n${formState.message}`
-                            )}`}
-                            className="text-[#F2B705] font-medium hover:underline whitespace-nowrap shrink-0"
-                          >
-                            Open Email App
-                          </a>
-                        </div>
-                      )}
-
-                      <div className="relative z-10 flex justify-end">
-                        <button
-                          type="submit"
-                          disabled={submitting}
-                          className="inline-flex items-center gap-2 px-6 py-2.5 text-sm font-semibold liquid-glass-cta rounded-full whitespace-nowrap shrink-0 disabled:opacity-50 cursor-pointer focus-visible:outline-2 focus-visible:outline-white"
-                        >
-                          <Send className="w-4 h-4" aria-hidden="true" />
-                          <span>
-                            {submitting ? 'Sending...' : 'Send Inquiry'}
-                          </span>
-                        </button>
-                      </div>
-                    </form>
-                  )}
-                </div>
-              </div>
+              <InquiryStudio />
             </ScrollReveal>
           </div>
         </section>
       </main>
 
-      {/* Quiet Editorial Footer */}
-      <footer className="relative z-10 border-t border-white/15 bg-black/25 backdrop-blur-md">
-        <div className="max-w-[1320px] mx-auto px-6 lg:px-10 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-300/80">
-          <span>
-            © 2026 {OWNER_INFO.name} · B.E. Mechatronics, MITE Moodabidri (2030)
-            · Freelancer Open to Work.
-          </span>
-          <div className="flex items-center gap-6">
-            <a
-              href={OWNER_INFO.githubUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-[#F4F4F0] transition-colors"
-            >
-              GitHub
-            </a>
-            <a href="#work" className="hover:text-[#F4F4F0] transition-colors">
-              Projects
-            </a>
-            <a
-              href="#practice"
-              className="hover:text-[#F4F4F0] transition-colors"
-            >
-              Skills
-            </a>
-            <a href="#top" className="hover:text-[#F4F4F0] transition-colors">
-              Back to top
-            </a>
+      {/* Quiet Editorial Footer with Legal & Compliance Links */}
+      <footer className="relative z-10 border-t border-white/15 bg-black/80 backdrop-blur-xl">
+        <div className="max-w-[1320px] mx-auto px-6 lg:px-10 py-8 space-y-4 text-xs text-zinc-300/80">
+          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <span>
+              © 2026 {OWNER_INFO.name} · B.E. Mechatronics, MITE Moodabidri (2030)
+              · Freelancer Open to Work.
+            </span>
+
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+              <a
+                href={OWNER_INFO.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-[#F4F4F0] transition-colors whitespace-nowrap"
+              >
+                GitHub
+              </a>
+              <a
+                href="#work"
+                className="hover:text-[#F4F4F0] transition-colors whitespace-nowrap"
+              >
+                Projects
+              </a>
+              <a
+                href="#practice"
+                className="hover:text-[#F4F4F0] transition-colors whitespace-nowrap"
+              >
+                Skills
+              </a>
+              <a
+                href="#top"
+                className="hover:text-[#F4F4F0] transition-colors whitespace-nowrap"
+              >
+                Back to top
+              </a>
+            </div>
+          </div>
+
+          <div className="pt-4 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-[11px] text-zinc-400">
+            <span>
+              Imprint: {OWNER_INFO.name} · Moodabidri, Karnataka, India ·{' '}
+              <a
+                href={`mailto:${OWNER_INFO.email}`}
+                className="hover:text-[#F2B705] transition-colors"
+              >
+                {OWNER_INFO.email}
+              </a>
+            </span>
+
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5">
+              <button
+                type="button"
+                onClick={() => setLegalTab('privacy')}
+                className="hover:text-[#F4F4F0] transition-colors cursor-pointer whitespace-nowrap"
+              >
+                DPDP Privacy Notice
+              </button>
+              <button
+                type="button"
+                onClick={() => setLegalTab('terms')}
+                className="hover:text-[#F4F4F0] transition-colors cursor-pointer whitespace-nowrap"
+              >
+                Terms of Use
+              </button>
+              <button
+                type="button"
+                onClick={() => setCookieSettingsOpen(true)}
+                className="hover:text-[#F4F4F0] transition-colors cursor-pointer whitespace-nowrap"
+              >
+                Consent Settings
+              </button>
+              <button
+                type="button"
+                onClick={() => setLegalTab('licenses')}
+                className="hover:text-[#F4F4F0] transition-colors cursor-pointer whitespace-nowrap"
+              >
+                Open Source Licenses
+              </button>
+            </div>
           </div>
         </div>
       </footer>
@@ -869,7 +800,19 @@ export default function App() {
         onClose={() => setSelectedProject(null)}
       />
 
-      <TriangleCursor />
+      <LegalModal
+        activeTab={legalTab}
+        onSelectTab={setLegalTab}
+        onClose={() => setLegalTab(null)}
+      />
+
+      <CookieConsent
+        forceOpen={cookieSettingsOpen}
+        onCloseForceOpen={() => setCookieSettingsOpen(false)}
+        onOpenCookiePolicy={() => setLegalTab('cookies')}
+      />
+
+      <PrecisionCursor />
     </div>
   );
 }

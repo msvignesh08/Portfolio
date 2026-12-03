@@ -20,6 +20,9 @@ interface DotParticle {
   randColorMix: number;
   absNormX: number;
   keepInCorner: boolean;
+  tintR: number;
+  tintG: number;
+  tintB: number;
 }
 
 interface Shockwave {
@@ -238,6 +241,26 @@ export const DotPortraitCanvas: React.FC<DotPortraitCanvasProps> = ({
           // Keep a crisp, evenly spaced 1-in-4 subset when reforming inside the smaller corner frame so zero clumping/overlap happens
           const keepInCorner = rowIndex % 2 === 0 && colIndex % 2 === 0;
 
+          // Sample soft natural color and lift toward an airy light-color pastel studio palette
+          const sr = imageData[idx];
+          const sg = imageData[idx + 1];
+          const sb = imageData[idx + 2];
+          const maxCh = Math.max(1, sr, sg, sb);
+          const normR = (sr / maxCh) * 255;
+          const normG = (sg / maxCh) * 255;
+          const normB = (sb / maxCh) * 255;
+
+          const pastelMix =
+            randColorMix < 0.36
+              ? { r: 186, g: 230, b: 253 } // soft sky ice
+              : randColorMix < 0.72
+                ? { r: 253, g: 230, b: 168 } // light champagne gold
+                : { r: 228, g: 220, b: 255 }; // pale lavender pearl
+
+          const tintR = Math.round(252 * 0.42 + normR * 0.24 + pastelMix.r * 0.34);
+          const tintG = Math.round(252 * 0.42 + normG * 0.24 + pastelMix.g * 0.34);
+          const tintB = Math.round(248 * 0.42 + normB * 0.24 + pastelMix.b * 0.34);
+
           nextParticles.push({
             u,
             v,
@@ -257,6 +280,9 @@ export const DotPortraitCanvas: React.FC<DotPortraitCanvasProps> = ({
             randColorMix,
             absNormX,
             keepInCorner,
+            tintR,
+            tintG,
+            tintB,
           });
         }
         colIndex++;
@@ -606,14 +632,25 @@ export const DotPortraitCanvas: React.FC<DotPortraitCanvasProps> = ({
         const perimeterTint = Math.min(1, p.absNormX * 0.45) * (1 - smoothT * 0.75);
         const heat = Math.min(1, Math.max(p.heat, burstEnv * 0.92));
 
-        const mixPerimeter = perimeterTint * 0.25;
-        const targetR = p.randColorMix < 0.5 ? 110 : 251;
-        const targetG = p.randColorMix < 0.5 ? 205 : 148;
-        const targetB = p.randColorMix < 0.5 ? 255 : 112;
+        // Gentle breathing shimmer across the light-colored hero dots at rest, desaturating smoothly as they lock into the B&W bio portrait
+        const shimmer = reducedMotion
+          ? 0.5
+          : 0.5 + 0.5 * Math.sin(nowPhase * 0.55 + p.seed);
+        const bwLockFactor = 1 - Math.min(1, Math.max(0, (smoothT - 0.55) / 0.4));
+        const lightColorBlend = (0.64 + shimmer * 0.22) * bwLockFactor;
 
-        const baseR = 250 + (targetR - 250) * mixPerimeter;
-        const baseG = 250 + (targetG - 250) * mixPerimeter;
-        const baseB = 246 + (targetB - 246) * mixPerimeter;
+        const mixPerimeter = perimeterTint * 0.25 * bwLockFactor;
+        const targetR = p.randColorMix < 0.5 ? 125 : 253;
+        const targetG = p.randColorMix < 0.5 ? 215 : 186;
+        const targetB = p.randColorMix < 0.5 ? 255 : 140;
+
+        const neutralR = 248 + (p.tintR - 248) * lightColorBlend;
+        const neutralG = 248 + (p.tintG - 248) * lightColorBlend;
+        const neutralB = 248 + (p.tintB - 248) * lightColorBlend;
+
+        const baseR = neutralR + (targetR - neutralR) * mixPerimeter;
+        const baseG = neutralG + (targetG - neutralG) * mixPerimeter;
+        const baseB = neutralB + (targetB - neutralB) * mixPerimeter;
 
         const energyR =
           p.randColorMix < 0.33 ? 56 : p.randColorMix < 0.66 ? 242 : 251;
@@ -622,9 +659,9 @@ export const DotPortraitCanvas: React.FC<DotPortraitCanvasProps> = ({
         const energyB =
           p.randColorMix < 0.33 ? 248 : p.randColorMix < 0.66 ? 24 : 133;
 
-        const r = (baseR + (energyR - baseR) * heat) | 0;
-        const g = (baseG + (energyG - baseG) * heat) | 0;
-        const b = (baseB + (energyB - baseB) * heat) | 0;
+        const r = (baseR + (energyR - baseR) * heat * bwLockFactor) | 0;
+        const g = (baseG + (energyG - baseG) * heat * bwLockFactor) | 0;
+        const b = (baseB + (energyB - baseB) * heat * bwLockFactor) | 0;
 
         ctx.fillStyle = `rgba(${r},${g},${b},${drawAlpha.toFixed(2)})`;
         ctx.beginPath();
