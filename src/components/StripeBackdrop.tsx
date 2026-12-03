@@ -31,6 +31,18 @@ export const StripeBackdrop: React.FC = () => {
     ['0vh', '12vh', '-12vh', '12vh', '24vh']
   );
 
+  const rollPrimary = useTransform(
+    smoothScroll,
+    [0, 0.25, 0.5, 0.75, 1],
+    ['0deg', '3.2deg', '-3.2deg', '2.4deg', '0deg']
+  );
+
+  const rollSecondary = useTransform(
+    smoothScroll,
+    [0, 0.25, 0.5, 0.75, 1],
+    ['0deg', '-4.2deg', '4.2deg', '-2.8deg', '0deg']
+  );
+
   // Smooth fade-out envelope so stripes travel equally up/down then cleanly disappear at bottom
   const stripeOpacity = useTransform(
     smoothScroll,
@@ -68,12 +80,12 @@ export const StripeBackdrop: React.FC = () => {
           }}
         />
 
-        {/* Layer 1: Literal diagonal wide gradient stripes (equal up/down oscillation + scroll wave) */}
+        {/* Layer 1: Literal diagonal wide gradient stripes (equal up/down oscillation + scroll roll wave) */}
         <motion.div
           style={
             prefersReducedMotion
               ? undefined
-              : { y: yPrimary, willChange: 'transform' }
+              : { y: yPrimary, rotate: rollPrimary, willChange: 'transform' }
           }
           className="absolute -inset-[28%] stripe-float-updown"
         >
@@ -122,7 +134,7 @@ export const StripeBackdrop: React.FC = () => {
           style={
             prefersReducedMotion
               ? undefined
-              : { y: ySecondary, willChange: 'transform' }
+              : { y: ySecondary, rotate: rollSecondary, willChange: 'transform' }
           }
           className="absolute -inset-[28%] stripe-float-updown-reverse opacity-75"
         >

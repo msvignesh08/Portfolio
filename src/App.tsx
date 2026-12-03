@@ -7,6 +7,7 @@ import { ProjectCard } from './components/ProjectCard';
 import { ProjectLightbox } from './components/ProjectLightbox';
 import { ScrollReveal } from './components/ScrollReveal';
 import { StripeBackdrop } from './components/StripeBackdrop';
+import { TriangleCursor } from './components/TriangleCursor';
 import {
   CAPABILITIES,
   HERO_METRICS,
@@ -255,6 +256,7 @@ export default function App() {
         <section className="min-h-[100svh] max-w-[1560px] mx-auto px-3 sm:px-6 lg:px-8 pt-6 pb-8 flex flex-col justify-center items-center">
           <div
             ref={heroBoxRef}
+            data-cursor="dot-field"
             className="relative aspect-[16/9] w-[min(94vw,1440px)] max-h-[78svh] min-h-[380px] mx-auto cursor-crosshair select-none"
           >
             {/* Subtle luminous aura behind the opening portrait */}
@@ -495,8 +497,8 @@ export default function App() {
                 </h2>
                 <p className="text-sm sm:text-base text-zinc-200/85">
                   Templates fade quickly; tactile typography, responsive physics,
-                  and optical precision stay memorable. Built with Claude and
-                  Google AI Studio from first interaction to live deployment.
+                  and optical precision stay memorable. Engineered cleanly with
+                  Claude from first interaction to live deployment.
                 </p>
               </div>
 
@@ -550,10 +552,10 @@ export default function App() {
                 </p>
                 <p className="text-sm leading-relaxed text-zinc-200/80">
                   Currently pursuing my B.E. in Mechatronics Engineering at MITE,
-                  Moodabidri (graduating in 2030), I combine Claude and Google AI
-                  Studio with solid fundamentals in encryption, authentication
-                  flows, and clean API architecture to ship secure full-stack
-                  products with discipline.
+                  Moodabidri (graduating in 2030), I combine Claude with solid
+                  fundamentals in encryption, authentication flows, and clean
+                  API architecture to ship secure full-stack products with
+                  discipline.
                 </p>
               </div>
 
@@ -866,6 +868,8 @@ export default function App() {
         project={selectedProject}
         onClose={() => setSelectedProject(null)}
       />
+
+      <TriangleCursor />
     </div>
   );
 }

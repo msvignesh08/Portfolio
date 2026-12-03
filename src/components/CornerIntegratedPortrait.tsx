@@ -62,9 +62,9 @@ export const CornerIntegratedPortrait: React.FC<
               </dd>
             </div>
             <div className="flex items-baseline justify-between gap-3">
-              <dt className="text-zinc-400 shrink-0">AI Workflow</dt>
+              <dt className="text-zinc-400 shrink-0">Workflow</dt>
               <dd className="text-zinc-100 text-right">
-                Claude · Google AI Studio
+                Claude · Full-Stack Systems
               </dd>
             </div>
             <div className="flex items-baseline justify-between gap-3">

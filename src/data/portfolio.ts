@@ -166,8 +166,8 @@ export const CAPABILITIES = [
     number: '01.',
     title: 'Bespoke Websites & Motion UI/UX',
     description:
-      'Designing web interfaces where light, spacing, and responsive micro-interactions speak before any sales pitch—engineered cleanly from scratch with Claude and Google AI Studio.',
-    deliverables: 'Claude · Google AI Studio · TypeScript · React · Tailwind CSS',
+      'Designing web interfaces where light, spacing, and responsive micro-interactions speak before any sales pitch—engineered cleanly from scratch with Claude and bespoke motion systems.',
+    deliverables: 'Claude · TypeScript · React · Tailwind CSS',
   },
   {
     number: '02.',

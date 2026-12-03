@@ -355,3 +355,86 @@
     animation: none;
   }
 }
+
+/* Custom geometric triangle cursor on fine-pointer desktop devices */
+@media (pointer: fine) and (hover: hover) {
+  html.custom-triangle-cursor,
+  html.custom-triangle-cursor body,
+  html.custom-triangle-cursor a,
+  html.custom-triangle-cursor button,
+  html.custom-triangle-cursor [role="button"],
+  html.custom-triangle-cursor [role="tab"],
+  html.custom-triangle-cursor [class*="cursor-"] {
+    cursor: none !important;
+  }
+
+  html.custom-triangle-cursor input,
+  html.custom-triangle-cursor textarea,
+  html.custom-triangle-cursor select {
+    cursor: text !important;
+  }
+}
+
+.triangle-cursor-primary path {
+  fill: #f4f4f0;
+  transition: fill 160ms ease;
+}
+
+.triangle-cursor-primary[data-variant="interactive"] path {
+  fill: #f2b705;
+}
+
+.triangle-cursor-primary[data-variant="dot-field"] path {
+  fill: #38bdf8;
+}
+
+.triangle-cursor-trail polygon {
+  stroke: rgba(242, 183, 5, 0.72);
+  transition: stroke 180ms ease;
+}
+
+.triangle-cursor-trail[data-variant="interactive"] polygon {
+  stroke: rgba(242, 183, 5, 0.96);
+}
+
+.triangle-cursor-trail[data-variant="dot-field"] polygon {
+  stroke: rgba(56, 189, 248, 0.85);
+}
+
+/* Sleek visible roll-track scrollbar on desktop PC while keeping mobile/touch hidden */
+@media (min-width: 768px) and (pointer: fine) {
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(242, 183, 5, 0.55) #050507;
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #050507;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: linear-gradient(
+      180deg,
+      rgba(242, 183, 5, 0.65),
+      rgba(251, 113, 133, 0.6),
+      rgba(56, 189, 248, 0.65)
+    );
+    border-radius: 9999px;
+    border: 2px solid #050507;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(
+      180deg,
+      rgba(242, 183, 5, 0.95),
+      rgba(251, 113, 133, 0.9),
+      rgba(56, 189, 248, 0.95)
+    );
+  }
+}
+
